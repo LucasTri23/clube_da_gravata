@@ -2,10 +2,10 @@ import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { createCanvas } from '@napi-rs/canvas'
 const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
-const source = 'C:/Users/x17859816/Downloads'
-const output = '.local/suit-replacement'
+const source = process.env.CATALOG_SOURCE_ROOT || 'C:/Users/x17859816/Downloads'
+const output = process.env.CATALOG_WORK_ROOT || '.local/suit-replacement'
 await mkdir(output, { recursive: true })
-const configs = [
+const configs = process.env.CATALOG_CONFIG_FILE ? JSON.parse(await readFile(process.env.CATALOG_CONFIG_FILE, 'utf8')) : [
   ['MICROFIBRA - 19.10 .pdf', 'Microfibra', 500],
   ['POLIVISCOSE - 19.10.pdf', 'Poliviscose', 589.90],
   ['PV COM AJUSTE - 19.10.pdf', 'Poliviscose com Regulagem', 679.90],

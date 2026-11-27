@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { randomUUID, createHash } from 'node:crypto'
 process.loadEnvFile('.env.local')
-const root = '.local/suit-replacement'
+const root = process.env.CATALOG_WORK_ROOT || '.local/suit-replacement'
 const plan = JSON.parse(await readFile(`${root}/plan.json`, 'utf8'))
 if (!plan.length || plan.some(p => !p.name || !p.images?.length || !(p.price > 0))) throw new Error('Plano inválido')
 if (!process.argv.includes('--apply')) { console.log(`${plan.length} ternos preparados. Use --apply.`); process.exit(0) }
@@ -32,7 +32,7 @@ for (const [index, item] of plan.entries()) {
   for (const file of item.images) {
     const bytes = await readFile(file)
     const hash = createHash('sha256').update(bytes).digest('hex')
-    const object = `ternos/replacement-2026-10-23/${hash}.jpg`
+    const object = `ternos/${process.env.CATALOG_STORAGE_PREFIX || 'replacement-2026-10-23'}/${hash}.jpg`
     try { await request(`/storage/v1/object/product-images/${object}`, 'POST', bytes, 'image/jpeg') }
     catch (error) { if (!/already exists|Duplicate/i.test(error.message)) throw error }
     const image = `${url}/storage/v1/object/public/product-images/${object}`
@@ -49,6 +49,13 @@ await request('/rest/v1/products', 'POST', products)
 const newIds = new Set(products.map(p => p.id))
 const inserted = (await getProducts()).filter(p => newIds.has(p.id))
 if (inserted.length !== products.length) throw new Error('Verificação de inserção falhou; produtos antigos preservados')
+for (const expected of products) {
+  const actual = inserted.find(p => p.id === expected.id)
+  if (!actual.active || actual.name !== expected.name || Number(actual.price) !== expected.price || actual.description !== expected.description ||
+      JSON.stringify(actual.images) !== JSON.stringify(expected.images)) {
+    throw new Error(`Dados divergentes: ${expected.name}; produtos antigos preservados`)
+  }
+}
 for (let i = 0; i < existing.length; i += 50) {
   await request(`/rest/v1/products?id=in.(${existing.slice(i, i + 50).map(p => p.id).join(',')})`, 'DELETE')
 }

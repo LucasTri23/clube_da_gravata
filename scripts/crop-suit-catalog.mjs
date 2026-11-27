@@ -1,7 +1,10 @@
 // Deterministic cropping explicitly requested by the user. Never inpaint fabric.
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
-const root = '.local/suit-replacement'
+const root = process.env.CATALOG_WORK_ROOT || '.local/suit-replacement'
+const currentCatalog = Boolean(process.env.CATALOG_WORK_ROOT)
+let customCrops = {}
+try { customCrops = JSON.parse(await readFile(`${root}/crop-overrides.json`, 'utf8')) } catch (error) { if (error.code !== 'ENOENT') throw error }
 const pages = JSON.parse((await readFile(`${root}/ocr.json`, 'utf8')).replace(/^\uFEFF/, ''))
 const report = []
 for (const p of pages) {
@@ -22,14 +25,17 @@ for (const p of pages) {
     'poliviscose-com-regulagem/012.jpg': .23,
   }
   const bottomOverrides = { 'microfibra/048.jpg': .75, 'microfibra/055.jpg': .79, 'microfibra/056.jpg': .74, 'microfibra/059.jpg': .73 }
-  const roi = { x: Math.round(w * .17), right: Math.round(w * .97),
-    y: Math.round(h * (topOverrides[filename] || .055)), bottom: Math.round(h * (bottomOverrides[filename] || .82)) }
+  const custom = customCrops[filename] || {}
+  const roi = { x: Math.round(w * (custom.left || .17)), right: Math.round(w * (custom.right || .97)),
+    y: Math.round(h * (custom.top || (currentCatalog ? .17 : topOverrides[filename] || .055))),
+    bottom: Math.round(h * (custom.bottom || (currentCatalog ? .72 : bottomOverrides[filename] || .82))) }
   const obstacles = p.boxes.map(b => ({ x: Math.max(roi.x, b.x - 35), right: Math.min(roi.right, b.right + 35),
     y: Math.max(roi.y, b.y - 35), bottom: Math.min(roi.bottom, b.bottom + 35) }))
     .filter(b => b.x < b.right && b.y < b.bottom)
   const xs = [...new Set([roi.x, roi.right, ...obstacles.flatMap(b => [b.x, b.right])])].sort((a, b) => a - b)
-  let best = null
+  let best = custom.exact ? { x: roi.x, y: roi.y, width: roi.right - roi.x, height: roi.bottom - roi.y, score: 0 } : null
   for (const left of xs) for (const right of xs) {
+    if (custom.exact) continue
     if (right - left < w * .5) continue
     const blocks = obstacles.filter(b => b.x < right && b.right > left).sort((a,b) => a.y-b.y)
     let top = roi.y

@@ -1,4 +1,4 @@
-param([string]$Subfolder = '', [string]$OutputFile = 'ocr.json')
+param([string]$Subfolder = '', [string]$OutputFile = 'ocr.json', [string]$WorkRoot = '.local/suit-replacement')
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $null = [Windows.Storage.StorageFile,Windows.Storage,ContentType=WindowsRuntime]
 $null = [Windows.Graphics.Imaging.BitmapDecoder,Windows.Graphics.Imaging,ContentType=WindowsRuntime]
@@ -10,7 +10,7 @@ function Await-Operation($Operation, $Type) {
   return $task.Result
 }
 $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
-$root = Join-Path (Get-Location) '.local/suit-replacement'
+$root = Join-Path (Get-Location) $WorkRoot
 if ($Subfolder) { $root = Join-Path $root $Subfolder }
 $results = @()
 foreach ($folder in Get-ChildItem -LiteralPath $root -Directory) {
