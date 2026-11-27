@@ -1,20 +1,33 @@
 'use client'
 
 import { X, ShoppingBag, Check } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useCart } from '@/contexts/CartContext'
 import { buildWhatsAppCheckoutURL } from '@/lib/whatsapp'
+import { qualifiesForTraditionalTieGift, traditionalTieGift } from '@/lib/black-friday'
 import CartItemRow from './CartItem'
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, totalPrice, clearCart } = useCart()
   const [openedWhatsApp, setOpenedWhatsApp] = useState(false)
+  const [now, setNow] = useState(0)
+
+  useEffect(() => {
+    if (!isOpen) return
+    const sync = () => setNow(Date.now())
+    sync()
+    const timer = window.setInterval(sync, 1000)
+    return () => window.clearInterval(timer)
+  }, [isOpen])
 
   if (!isOpen) return null
 
-  function handleCheckout() {
+  function handleCheckout(requestGift = false) {
     if (items.length === 0) return
-    const url = buildWhatsAppCheckoutURL(items, window.location.origin)
+    if (requestGift && !qualifiesForTraditionalTieGift(totalPrice, Date.now())) return
+    const note = requestGift ? 'Gostaria de pedir o brinde Black Friday. ' + traditionalTieGift.detail +
+      ' Promoções não cumulativas.' : undefined
+    const url = buildWhatsAppCheckoutURL(items, window.location.origin, note)
     window.open(url, '_blank', 'noopener,noreferrer')
     setOpenedWhatsApp(true)
     setTimeout(() => setOpenedWhatsApp(false), 2500)
@@ -75,7 +88,7 @@ export default function CartDrawer() {
               </span>
             </div>
             <button
-              onClick={handleCheckout}
+              onClick={() => handleCheckout()}
               className="w-full text-white font-semibold py-3 rounded flex items-center justify-center gap-2 transition-opacity hover:opacity-85"
               style={{ background: openedWhatsApp ? '#15803d' : '#25D366' }}
             >
@@ -91,6 +104,13 @@ export default function CartDrawer() {
               {openedWhatsApp && <Check size={18} />}
               {openedWhatsApp ? 'WhatsApp aberto!' : 'Finalizar via WhatsApp'}
             </button>
+            {qualifiesForTraditionalTieGift(totalPrice, now) && (
+              <button onClick={() => handleCheckout(true)} type="button"
+                className="w-full text-sm py-2 rounded border"
+                style={{ color: 'var(--gold)', borderColor: 'var(--border-gold)' }}>
+                Pedir com gravata com lenço tradicional de presente
+              </button>
+            )}
             <button
               onClick={clearCart}
               className="w-full text-sm transition-colors hover:text-red-400"

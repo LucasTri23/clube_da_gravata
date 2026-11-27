@@ -2,12 +2,17 @@ import { CartItem } from '@/types'
 
 const PHONE = '5531995463588'
 
+export function buildWhatsAppOfferURL(date: string, offer: string, conditions: string): string {
+  const message = `Olá! Gostaria de aproveitar a Black Friday de ${date} no Clube da Gravata.\n\n*${offer}*\n${conditions}\n\nPode confirmar a disponibilidade e me ajudar com o pedido?`
+  return `https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`
+}
+
 function productLink(id: string, origin?: string): string {
   const base = origin || process.env.NEXT_PUBLIC_SITE_URL
   return base ? new URL(`/produto/${encodeURIComponent(id)}`, base).href : ''
 }
 
-export function buildWhatsAppCheckoutURL(items: CartItem[], origin?: string): string {
+export function buildWhatsAppCheckoutURL(items: CartItem[], origin?: string, promotionRequest?: string): string {
   const lines = items.map(
     (item, i) =>
       [
@@ -23,6 +28,7 @@ export function buildWhatsAppCheckoutURL(items: CartItem[], origin?: string): st
     '',
     `*Total estimado: R$${total.toFixed(2).replace('.', ',')}*`,
     '',
+    ...(promotionRequest ? [promotionRequest, ''] : []),
     'Poderia me ajudar a finalizar o pedido?',
   ].join('\n')
 

@@ -3,6 +3,7 @@ import Link from '@/components/layout/NavigationLink'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import ProductCard from '@/components/catalog/ProductCard'
+import BlackFriday from '@/components/black-friday/BlackFriday'
 import { createClient } from '@/lib/supabase-server'
 import { Product, Testimonial } from '@/types'
 
@@ -42,73 +43,7 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col min-h-screen" style={{ background: 'var(--bg)' }}>
-      <Navbar />
-
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <Image
-          src="/hero-bg.png"
-          alt="Cliente Clube da Gravata"
-          fill
-          priority
-          className="object-cover object-[50%_8%]"
-        />
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.25) 35%, rgba(0,0,0,0.65) 100%)',
-          }}
-        />
-        <div className="max-w-7xl mx-auto px-4 pt-20 pb-24 md:pt-32 md:pb-44 relative">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="h-px w-10" style={{ background: '#C9A84C' }} />
-            <p className="text-xs font-semibold tracking-[0.35em] uppercase" style={{ color: '#C9A84C' }}>
-              Moda Masculina Premium
-            </p>
-          </div>
-
-          <h1
-            className="text-5xl md:text-7xl font-bold leading-[1.04] mb-7 text-white"
-            style={{ textShadow: '0 2px 16px rgba(0,0,0,0.5)' }}
-          >
-            Vista-se com<br />
-            <span style={{ color: '#E2C87A' }}>elegância.</span>
-          </h1>
-
-          <p
-            className="text-lg mb-10 max-w-lg leading-relaxed text-gray-200"
-            style={{ textShadow: '0 1px 8px rgba(0,0,0,0.5)' }}
-          >
-            Ternos, gravatas e acessórios de alta qualidade para o homem que valoriza cada detalhe.
-            Enviamos para todo o Brasil.
-          </p>
-
-          <div className="flex gap-4 flex-wrap">
-            <Link
-              href="/catalogo"
-              className="font-bold px-8 py-3.5 rounded text-sm tracking-wide transition-opacity hover:opacity-85"
-              style={{ background: '#C9A84C', color: '#000' }}
-            >
-              Ver Catálogo
-            </Link>
-            <a
-              href="https://wa.me/5531995463588"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold px-8 py-3.5 rounded text-sm tracking-wide border-2 transition-opacity hover:opacity-75 text-white"
-              style={{ borderColor: '#E2C87A' }}
-            >
-              Falar no WhatsApp
-            </a>
-          </div>
-        </div>
-
-        <div
-          className="h-px max-w-7xl mx-auto relative"
-          style={{ background: 'linear-gradient(90deg, #C9A84C 0%, transparent 60%)' }}
-        />
-      </section>
+      <BlackFriday navbar={<Navbar />} hero={<StorefrontHero />} initialTime={getRequestTime()} />
 
       {/* Categories */}
       <section className="max-w-7xl mx-auto px-4 py-20">
@@ -267,6 +202,79 @@ export default async function HomePage() {
 
       <Footer />
     </div>
+  )
+}
+
+function getRequestTime() {
+  return Date.now()
+}
+
+function StorefrontHero() {
+  return (
+    <section className="relative overflow-hidden">
+      <Image
+        src="/hero-bg.png"
+        alt="Cliente Clube da Gravata"
+        fill
+        priority
+        className="object-cover object-[50%_8%]"
+      />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.25) 35%, rgba(0,0,0,0.65) 100%)',
+        }}
+      />
+      <div className="max-w-7xl mx-auto px-4 pt-20 pb-24 md:pt-32 md:pb-44 relative">
+        <div className="flex items-center gap-4 mb-8">
+          <div className="h-px w-10" style={{ background: '#C9A84C' }} />
+          <p className="text-xs font-semibold tracking-[0.35em] uppercase" style={{ color: '#C9A84C' }}>
+            Moda Masculina Premium
+          </p>
+        </div>
+
+        <h1
+          className="text-5xl md:text-7xl font-bold leading-[1.04] mb-7 text-white"
+          style={{ textShadow: '0 2px 16px rgba(0,0,0,0.5)' }}
+        >
+          Vista-se com<br />
+          <span style={{ color: '#E2C87A' }}>elegância.</span>
+        </h1>
+
+        <p
+          className="text-lg mb-10 max-w-lg leading-relaxed text-gray-200"
+          style={{ textShadow: '0 1px 8px rgba(0,0,0,0.5)' }}
+        >
+          Ternos, gravatas e acessórios de alta qualidade para o homem que valoriza cada detalhe.
+          Enviamos para todo o Brasil.
+        </p>
+
+        <div className="flex gap-4 flex-wrap">
+          <Link
+            href="/catalogo"
+            className="font-bold px-8 py-3.5 rounded text-sm tracking-wide transition-opacity hover:opacity-85"
+            style={{ background: '#C9A84C', color: '#000' }}
+          >
+            Ver Catálogo
+          </Link>
+          <a
+            href="https://wa.me/5531995463588"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold px-8 py-3.5 rounded text-sm tracking-wide border-2 transition-opacity hover:opacity-75 text-white"
+            style={{ borderColor: '#E2C87A' }}
+          >
+            Falar no WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div
+        className="h-px max-w-7xl mx-auto relative"
+        style={{ background: 'linear-gradient(90deg, #C9A84C 0%, transparent 60%)' }}
+      />
+    </section>
   )
 }
 

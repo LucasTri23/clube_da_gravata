@@ -1,0 +1,7 @@
+{
+  "name": "clube-da-gravata-black-friday",
+  "private": true,
+  "type": "module",
+  "scripts": { "render": "node renderizar.mjs" },
+  "dependencies": { "playwright": "^1.60.0", "sharp": "^0.34.5" }
+}
