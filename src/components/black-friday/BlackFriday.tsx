@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Gift, Pause, Play } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { blackFriday, campaignActive, campaignStart, campaignEnd, eligibleTies, flashStatus, promoMessages, quoteSelectedSuits, quoteSelectedTies, reais, regulation, selectableSuits, slides } from '@/lib/black-friday'
+import { blackFriday, campaignActive, campaignStart, campaignEnd, discountedUnit, eligibleTies, flashStatus, percentOff, promoMessages, quoteSelectedSuits, quoteSelectedTies, reais, regulation, selectableSuits, slides } from '@/lib/black-friday'
 import { buildWhatsAppOfferURL } from '@/lib/whatsapp'
 import styles from './BlackFriday.module.css'
 
@@ -285,12 +285,18 @@ function OfferAction({ offer, now }: { offer: CampaignOffer; now: number }) {
     </div>
   )
   return (
-    <a href={buildWhatsAppOfferURL(blackFriday.date, offer.name, offer.detail + ' Promoções não cumulativas.')}
+    <a href={offer.window ? '/api/black-friday/' + offer.window.id : buildWhatsAppOfferURL(blackFriday.date, offer.name, offer.detail + ' Promoções não cumulativas.')}
       target="_blank" rel="noopener noreferrer" onClick={event => {
         const time = Date.now()
         if (!campaignActive(time) || (offer.window && flashStatus(offer.window, time) !== 'active')) event.preventDefault()
       }}>
-      <strong>{offer.name}</strong><span>{offer.detail}</span>
+      <strong>{offer.name}</strong>
+      {offer.original !== undefined && offer.price !== undefined && (
+        <div className={styles.offerPrice}>
+          <del>{reais(offer.original)}</del> <b>{reais(offer.price)}</b> <small>{percentOff(offer.original, offer.price)}% OFF</small>
+        </div>
+      )}
+      <span>{offer.detail}</span>
     </a>
   )
 }
@@ -299,7 +305,7 @@ function ProductSelection({ offer, selection, now }: {
   offer: CampaignOffer; selection: NonNullable<CampaignOffer['selection']>; now: number
 }) {
   const [quantities, setQuantities] = useState<Record<string, number>>({})
-  const products = selection === 'suits' ? selectableSuits : eligibleTies
+  const products = selection === 'suits' ? selectableSuits : selection === 'holder' ? blackFriday.ties : eligibleTies
   const getQuote = (time: number) => selection === 'suits'
     ? quoteSelectedSuits(quantities, time)
     : quoteSelectedTies(selection, quantities, time)
@@ -315,7 +321,11 @@ function ProductSelection({ offer, selection, now }: {
       <summary><strong>{offer.name}</strong></summary>
       <p>{offer.detail}</p>
       {products.map(product => (
-        <label key={product.id}>{product.name}
+        <label key={product.id}><span>{product.name}<small className={styles.unitPrice}>
+          {selection === 'suits'
+            ? blackFriday.suitDiscounts.map(discount => reais(discountedUnit(product.original, discount))).join(' / ') + ' por unidade (15% / 20%)'
+            : reais(discountedUnit(product.original, selection === 'discount' ? blackFriday.tieDiscount : 0)) + ' por unidade'}
+        </small></span>
           <input type="number" min="0" max="99" step="1" value={quantities[product.id] ?? 0}
             onChange={event => setQuantities(current => ({ ...current, [product.id]: Number(event.target.value) }))} />
         </label>

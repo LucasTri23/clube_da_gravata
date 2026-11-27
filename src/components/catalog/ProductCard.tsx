@@ -3,8 +3,10 @@
 import Image from 'next/image'
 import Link from '@/components/layout/NavigationLink'
 import { ShoppingCart, Check } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { useCart } from '@/contexts/CartContext'
+import { campaignActive, campaignStart, campaignEnd, reais } from '@/lib/black-friday'
+import { catalogCampaignTie } from '@/lib/black-friday-catalog'
 import { Product } from '@/types'
 
 interface Props {
@@ -16,6 +18,7 @@ export default function ProductCard({ product, catalogHref }: Props) {
   const { addItem } = useCart()
   const [added, setAdded] = useState(false)
   const image = product.images?.[0] ?? ''
+  const tie = product.category?.slug === 'gravatas' ? catalogCampaignTie(product.id) : undefined
 
   function handleAddToCart(e: React.MouseEvent) {
     e.preventDefault()
@@ -37,6 +40,7 @@ export default function ProductCard({ product, catalogHref }: Props) {
   }
 
   return (
+    <div>
     <Link
       href={`/produto/${product.id}${catalogHref ? `?retorno=${encodeURIComponent(catalogHref)}` : ''}`}
       className="product-card group block rounded-xl overflow-hidden border transition-all duration-200"
@@ -88,5 +92,36 @@ export default function ProductCard({ product, catalogHref }: Props) {
         </div>
       </div>
     </Link>
+    {tie && <IndividualCampaignOffer id={product.id} original={tie.original} price={tie.price} />}
+    </div>
+  )
+}
+
+function subscribeCampaign(onChange: () => void) {
+  function schedule() {
+    window.clearTimeout(timer)
+    onChange()
+    const now = Date.now()
+    const boundary = now < campaignStart ? campaignStart : campaignEnd
+    if (now < boundary) timer = window.setTimeout(schedule, Math.min(boundary - now, 2_147_483_647))
+  }
+  let timer: number
+  schedule()
+  document.addEventListener('visibilitychange', schedule)
+  return () => {
+    window.clearTimeout(timer)
+    document.removeEventListener('visibilitychange', schedule)
+  }
+}
+
+function IndividualCampaignOffer({ id, original, price }: { id: string; original: number; price: number }) {
+  const active = useSyncExternalStore(subscribeCampaign, () => campaignActive(Date.now()), () => false)
+  if (!active) return null
+  return (
+    <a href={'/api/black-friday/individual?produto=' + encodeURIComponent(id)} target="_blank" rel="noopener noreferrer"
+      className="mt-1 block rounded border p-2 text-sm" style={{ borderColor: 'var(--gold)', color: 'var(--text)' }}>
+      Pedir oferta individual Black Friday · <del>{reais(original)}</del>{' '}
+      <strong style={{ color: 'var(--gold)' }}>{reais(price)}</strong>
+    </a>
   )
 }

@@ -355,6 +355,10 @@
 }
 .offerNotice > span, .offerNotice > p { display: block; color: var(--bf-muted); font-size: .9rem; }
 .offerNotice summary { cursor: pointer; }
+.offerPrice { display: flex; flex-wrap: wrap; gap: .6rem; align-items: baseline; }
+.offerPrice b { color: var(--bf-gold); font-size: 1.2rem; }
+.offerPrice del, .offerPrice small, .unitPrice { color: var(--bf-muted); }
+.unitPrice { display: block; }
 .offerNotice label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-block: .5rem; }
 .offerNotice input { width: 3.75rem; color: inherit; background: #080808; border: 1px solid #efce8359; padding: .3rem; }
 .regulation { margin-top: 1.75rem; color: var(--bf-muted); }

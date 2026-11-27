@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { spawn } from 'node:child_process'
-import { mkdir, readFile, writeFile, mkdtemp, rm, access, copyFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile, mkdtemp, rm, access, copyFile, readdir } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -17,6 +17,8 @@ const { stories, terms } = await import('./stories.mjs')
 const work = await mkdtemp(join(tmpdir(), 'clube-bf-'))
 const ffmpeg = process.env.BF_FFMPEG || 'ffmpeg'
 const animationList = process.argv.find(arg => arg.startsWith('--animacoes='))?.slice('--animacoes='.length).split(',')
+const onlyStory = process.argv.find(arg => arg.startsWith('--story='))?.slice('--story='.length)
+const outputName = story => story.file.replace(/^(\d{2})-/, '$1-' + story.time + '-')
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
 })[char])
@@ -80,7 +82,7 @@ async function render(page, story, layer, destination) {
     const copy = document.querySelector('.copy')
     for (const el of [document.querySelector('.brand'), document.querySelector('.terms'), ...copy.children]) {
       const box = el.getBoundingClientRect()
-      if (box.top < 245 || box.bottom > 1620 || box.left < 69 || box.right > 1011 ||
+      if (box.top < 250 || box.bottom > 1620 || box.left < 70 || box.right > 1010 ||
           el.scrollWidth > el.clientWidth + 2) throw Error('Texto fora da área de segurança: ' + el.textContent)
     }
     if (copy.lastElementChild.getBoundingClientRect().bottom > copy.getBoundingClientRect().bottom + 2) {
@@ -97,14 +99,14 @@ async function render(page, story, layer, destination) {
 
 function encode(story, layers) {
   const [base, overlay, price] = layers
-  const output = join(root, 'animacoes', story.file + '.mp4')
-  const filter = "[0:v]scale=1620:2880,zoompan=z='min(1+on*0.0002,1.042)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30[bg];" +
+  const output = join(root, 'animacoes', outputName(story) + '.mp4')
+  const filter = "[0:v]zoompan=z='min(1+on*0.0002,1.042)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30[bg];" +
     "[1:v]format=rgba,fade=t=in:st=0.23:d=0.65:alpha=1[title];[2:v]format=rgba,fade=t=in:st=0.93:d=0.72:alpha=1[price];" +
     "[bg][title]overlay=0:0:format=auto[mix];[mix][price]overlay=0:'if(lt(t,1.65),18*max(0,1-(t-0.93)/0.72),0)':format=auto,format=yuv420p"
   const args = ['-y','-hide_banner','-loglevel','error','-filter_complex_threads','2',
     ...[base,overlay,price].flatMap(file => ['-loop','1','-framerate','30','-i',file]),
     '-filter_complex',filter,'-t','7','-r','30','-an','-c:v','libx264','-threads','3',
-    '-preset','veryfast','-crf','18','-movflags','+faststart',output]
+    '-preset','ultrafast','-crf','19','-movflags','+faststart',output]
   return new Promise((done, reject) => {
     const process = spawn(ffmpeg, args, { stdio: ['ignore','ignore','inherit'], windowsHide: true })
     process.on('error', reject)
@@ -118,11 +120,12 @@ try {
   for (const directory of ['stories','animacoes','previews']) await mkdir(join(root, directory), { recursive:true })
   const animations = []
   for (const story of stories) {
-    const png = join(root,'stories',story.file+'.png')
+    if (onlyStory && !story.file.startsWith(onlyStory + '-')) continue
+    const png = join(root,'stories',outputName(story)+'.png')
     await render(page, story, 'full', png)
     const { width, height } = await sharp(png).metadata()
     if (width !== 1080 || height !== 1920) throw Error('Dimensão incorreta: '+ story.file)
-    await sharp(png).resize(360,640).jpeg({quality:88}).toFile(join(root,'previews',story.file+'.jpg'))
+    await sharp(png).resize(360,640).jpeg({quality:88}).toFile(join(root,'previews',outputName(story)+'.jpg'))
     if (story.animated && !process.argv.includes('--somente-estaticas') &&
         (!animationList || animationList.includes(story.file.slice(0,2)))) {
       const layers = []
@@ -136,27 +139,45 @@ try {
     console.log('PNG', story.file)
   }
   const thumbnails = await Promise.all(stories.map(async (story, index) => ({
-    input: await sharp(join(root,'previews',story.file+'.jpg')).resize(216,384).toBuffer(),
+    input: await sharp(join(root,'previews',outputName(story)+'.jpg')).resize(216,384).toBuffer(),
     left: 16 + index % 5 * 232, top: 16 + Math.floor(index / 5) * 400,
   })))
   await sharp({create:{width:1176,height:1616,channels:3,background:'#171717'}})
     .composite(thumbnails).jpeg({quality:91}).toFile(join(root,'previews','folha-de-contato.jpg'))
   const schedule = ['# Black Friday | Clube da Gravata','', '27/11/2026 · Horário de Brasília','',
      '| Hora | Story | Formatos |','| --- | --- | --- |',
-     ...stories.map(s => `| ${s.time} | ${s.file} | PNG${s.animated ? ' e MP4' : ''} |`),
+     ...stories.map(s => `| ${s.time} | ${outputName(s)} | PNG${s.animated ? ' e MP4' : ''} |`),
      '', '## Adesivos sugeridos','',
-     'Link para o site nos Stories 02 e 17. Contagem regressiva nos Stories 06, 11 e 18.',
-     'Nos Stories 06 e 11, use o fim da oferta como destino do contador. No Story 18, use 00h de 28/11.',
+     'Link para o site nos Stories 02 e 18. Contagem regressiva nos Stories 07, 12 e 19.',
+     'Nos Stories 07 e 12, use o fim da oferta como destino do contador. No Story 19, use 00h de 28/11.',
      '', 'As animações têm 7 segundos, 30 fps, 1080 × 1920 e são silenciosas.',
      '', ...(files.some(value => !value) ? ['Abertura e retratos usam provisoriamente a foto original do site.'] : []),
   ].join('\n')
   await writeFile(join(root,'cronograma.md'),schedule)
+  const { blackFriday, flashDeals, discountedUnit } = await import('./campanha.ts')
+  const { photos, ...commercial } = blackFriday
+  await writeFile(join(root, 'promocoes.json'), JSON.stringify({
+    ...commercial, fotosSite: photos, flashDeals,
+    progressivoGravatas: blackFriday.ties.filter(tie=>tie.eligible).map(tie=>({ id:tie.id, unitario:discountedUnit(tie.original,blackFriday.tieDiscount) })),
+    progressivoTernos: blackFriday.suits.map(suit=>({ modelo:suit.name, unitarios:blackFriday.suitDiscounts.map(percent=>discountedUnit(suit.original,percent)) })),
+  }, null, 2) + '\n')
   if (!process.argv.includes('--somente-estaticas')) {
     while (animations.length) {
       await Promise.all(animations.splice(0,2).map(async ({ story, layers }) => {
         await encode(story,layers)
         console.log('MP4', story.file)
       }))
+    }
+  }
+  for (const [folder, extension, expected] of [
+    ['stories', '.png', stories.map(outputName)],
+    ['previews', '.jpg', [...stories.map(outputName), 'folha-de-contato']],
+    ...(!process.argv.includes('--somente-estaticas') && !animationList && !onlyStory ? [['animacoes', '.mp4', stories.filter(story => story.animated).map(outputName)]] : []),
+  ]) {
+    for (const name of await readdir(join(root, folder))) {
+      if (/^\d{2}-/.test(name) && name.endsWith(extension) && !expected.includes(name.slice(0, -extension.length))) {
+        await rm(join(root, folder, name))
+      }
     }
   }
 } finally {

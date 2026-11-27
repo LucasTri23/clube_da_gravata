@@ -1,0 +1,259 @@
+{
+  "enabled": true,
+  "startsAt": "2026-11-27T00:00:00-03:00",
+  "endsAt": "2026-11-28T00:00:00-03:00",
+  "date": "27/11/2026",
+  "edition": "27 de novembro | Edição exclusiva",
+  "intervalMs": 5000,
+  "offerSection": "ofertas-black-friday",
+  "maxDiscount": 30,
+  "tieDiscount": 30,
+  "suitDiscounts": [
+    15,
+    20
+  ],
+  "giftThreshold": 200,
+  "singleShirt": 155,
+  "shirtGiftsValue": 50,
+  "shirtPair": {
+    "original": 310,
+    "promotional": 249.9
+  },
+  "ties": [
+    {
+      "id": "lisa",
+      "name": "Gravata Lisa",
+      "original": 22.9,
+      "price": 17.9,
+      "eligible": true
+    },
+    {
+      "id": "com-lenco",
+      "name": "Gravata Com Lenço",
+      "original": 40,
+      "price": 29.9,
+      "eligible": true
+    },
+    {
+      "id": "premium-seda",
+      "name": "Gravata Premium Seda",
+      "original": 44.9,
+      "price": 32.9,
+      "eligible": true
+    },
+    {
+      "id": "tradicional-7-5cm",
+      "name": "Gravata Tradicional 7,5 cm",
+      "original": 33.9,
+      "price": 29.9,
+      "eligible": false
+    },
+    {
+      "id": "seda",
+      "name": "Gravata Seda",
+      "original": 44.9,
+      "price": 32.9,
+      "eligible": true
+    },
+    {
+      "id": "kashmir-floral",
+      "name": "Gravata Kashmir/Floral",
+      "original": 29.99,
+      "price": 22.9,
+      "eligible": true
+    },
+    {
+      "id": "xadrez-detalhado",
+      "name": "Gravata Xadrez Detalhada",
+      "original": 29.99,
+      "price": 22.9,
+      "eligible": true
+    },
+    {
+      "id": "com-abotoadura",
+      "name": "Gravata Com Abotoadura",
+      "original": 70,
+      "price": 49.9,
+      "eligible": true
+    }
+  ],
+  "shirtCombos": [
+    [
+      "Camisa + Gravata Lisa",
+      139.9
+    ],
+    [
+      "Camisa + Gravata Com Lenço",
+      149.9
+    ],
+    [
+      "Camisa + Premium Seda",
+      159.9
+    ],
+    [
+      "Camisa + Gravata Seda",
+      159.9
+    ],
+    [
+      "Camisa + Gravata Com Abotoadura",
+      179.9
+    ]
+  ],
+  "suits": [
+    {
+      "name": "Indiano",
+      "original": 489.9,
+      "price": 429.9,
+      "combo": 549.9
+    },
+    {
+      "name": "Microfibra",
+      "original": 500,
+      "price": 449.9,
+      "combo": 559.9
+    },
+    {
+      "name": "Poliviscose",
+      "original": 590,
+      "price": 529.9,
+      "combo": 649.9
+    },
+    {
+      "name": "Heritage Intreccio",
+      "original": 669.9,
+      "price": 599.9,
+      "combo": 729.9
+    },
+    {
+      "name": "Elastomuliéster",
+      "original": 719.9,
+      "price": 649.9,
+      "combo": 779.9
+    }
+  ],
+  "fotosSite": {
+    "opening": [
+      "/black-friday/abertura.webp"
+    ],
+    "ties": [
+      "/black-friday/gravata.webp",
+      "/black-friday/kit-vinho.webp",
+      "/black-friday/xadrez.webp",
+      "/black-friday/prendedor.webp"
+    ],
+    "shirts": [
+      "/black-friday/camisa-branca.webp",
+      "/black-friday/camisa-azul.webp",
+      "/black-friday/camisa-preta.webp"
+    ],
+    "suits": [
+      "/black-friday/terno.webp",
+      "/black-friday/microfibra.webp",
+      "/black-friday/indiano.webp"
+    ],
+    "combo": [
+      "/black-friday/indiano.webp",
+      "/black-friday/camisa-branca.webp",
+      "/black-friday/gravata.webp",
+      "/black-friday/prendedor.webp"
+    ],
+    "gifts": [
+      "/black-friday/kit-dourado.webp",
+      "/black-friday/gravata.webp"
+    ]
+  },
+  "flashDeals": [
+    {
+      "id": "gravatas-lisas",
+      "name": "3 gravatas lisas",
+      "original": 68.69999999999999,
+      "price": 39.9,
+      "start": 9,
+      "end": 11
+    },
+    {
+      "id": "camisa-social",
+      "name": "Camisa social",
+      "original": 155,
+      "price": 119.9,
+      "start": 13,
+      "end": 15
+    },
+    {
+      "id": "terno-indiano",
+      "name": "Terno Indiano",
+      "original": 489.9,
+      "price": 399.9,
+      "start": 18,
+      "end": 20,
+      "madeToOrder": true
+    }
+  ],
+  "progressivoGravatas": [
+    {
+      "id": "lisa",
+      "unitario": 16.03
+    },
+    {
+      "id": "com-lenco",
+      "unitario": 28
+    },
+    {
+      "id": "premium-seda",
+      "unitario": 31.43
+    },
+    {
+      "id": "seda",
+      "unitario": 31.43
+    },
+    {
+      "id": "kashmir-floral",
+      "unitario": 20.99
+    },
+    {
+      "id": "xadrez-detalhado",
+      "unitario": 20.99
+    },
+    {
+      "id": "com-abotoadura",
+      "unitario": 49
+    }
+  ],
+  "progressivoTernos": [
+    {
+      "modelo": "Indiano",
+      "unitarios": [
+        416.42,
+        391.92
+      ]
+    },
+    {
+      "modelo": "Microfibra",
+      "unitarios": [
+        425,
+        400
+      ]
+    },
+    {
+      "modelo": "Poliviscose",
+      "unitarios": [
+        501.5,
+        472
+      ]
+    },
+    {
+      "modelo": "Heritage Intreccio",
+      "unitarios": [
+        569.42,
+        535.92
+      ]
+    },
+    {
+      "modelo": "Elastomuliéster",
+      "unitarios": [
+        611.92,
+        575.92
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import { X, ShoppingBag, Check } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useCart } from '@/contexts/CartContext'
 import { buildWhatsAppCheckoutURL } from '@/lib/whatsapp'
-import { qualifiesForTraditionalTieGift, traditionalTieGift } from '@/lib/black-friday'
+import { qualifiesForTraditionalTieGift, tieGift } from '@/lib/black-friday'
 import CartItemRow from './CartItem'
 
 export default function CartDrawer() {
@@ -25,7 +25,7 @@ export default function CartDrawer() {
   function handleCheckout(requestGift = false) {
     if (items.length === 0) return
     if (requestGift && !qualifiesForTraditionalTieGift(totalPrice, Date.now())) return
-    const note = requestGift ? 'Gostaria de pedir o brinde Black Friday. ' + traditionalTieGift.detail +
+    const note = requestGift ? 'Gostaria de pedir o brinde Black Friday. ' + tieGift.detail +
       ' Promoções não cumulativas.' : undefined
     const url = buildWhatsAppCheckoutURL(items, window.location.origin, note)
     window.open(url, '_blank', 'noopener,noreferrer')
@@ -108,7 +108,7 @@ export default function CartDrawer() {
               <button onClick={() => handleCheckout(true)} type="button"
                 className="w-full text-sm py-2 rounded border"
                 style={{ color: 'var(--gold)', borderColor: 'var(--border-gold)' }}>
-                Pedir com gravata com lenço tradicional de presente
+                Pedir com gravata com lenço de presente
               </button>
             )}
             <button
