@@ -2,9 +2,13 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { randomUUID, createHash } from 'node:crypto'
 process.loadEnvFile('.env.local')
 const root = process.env.CATALOG_WORK_ROOT || '.local/suit-replacement'
+const categorySlug = process.env.CATALOG_CATEGORY || 'ternos'
+if (!['ternos', 'gravatas'].includes(categorySlug)) throw new Error('Categoria não permitida')
 const plan = JSON.parse(await readFile(`${root}/plan.json`, 'utf8'))
 if (!plan.length || plan.some(p => !p.name || !p.images?.length || !(p.price > 0))) throw new Error('Plano inválido')
-if (!process.argv.includes('--apply')) { console.log(`${plan.length} ternos preparados. Use --apply.`); process.exit(0) }
+if (categorySlug === 'gravatas' && plan.some(p => !p.name.startsWith('Gravata '))) throw new Error('Plano não corresponde à categoria Gravatas')
+if (categorySlug === 'ternos' && plan.some(p => !/^(Terno|Traje) /.test(p.name))) throw new Error('Plano não corresponde à categoria Ternos')
+if (!process.argv.includes('--apply')) { console.log(`${plan.length} produtos preparados (${categorySlug}). Use --apply.`); process.exit(0) }
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, '')
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY
 async function request(endpoint, method = 'GET', body, type = 'application/json') {
@@ -13,8 +17,8 @@ async function request(endpoint, method = 'GET', body, type = 'application/json'
   if (!r.ok) throw new Error(`${method} ${endpoint}: ${r.status} ${await r.text()}`)
   const text = await r.text(); return text ? JSON.parse(text) : null
 }
-const cats = await request('/rest/v1/categories?slug=eq.ternos&select=id')
-if (cats.length !== 1) throw new Error('Categoria Ternos não encontrada de forma única')
+const cats = await request(`/rest/v1/categories?slug=eq.${categorySlug}&select=id`)
+if (cats.length !== 1) throw new Error(`Categoria ${categorySlug} não encontrada de forma única`)
 const categoryId = cats[0].id
 async function getProducts() {
   const rows = []
@@ -32,7 +36,7 @@ for (const [index, item] of plan.entries()) {
   for (const file of item.images) {
     const bytes = await readFile(file)
     const hash = createHash('sha256').update(bytes).digest('hex')
-    const object = `ternos/${process.env.CATALOG_STORAGE_PREFIX || 'replacement-2026-10-23'}/${hash}.jpg`
+    const object = `${categorySlug}/${process.env.CATALOG_STORAGE_PREFIX || 'replacement-2026-10-23'}/${hash}.jpg`
     try { await request(`/storage/v1/object/product-images/${object}`, 'POST', bytes, 'image/jpeg') }
     catch (error) { if (!/already exists|Duplicate/i.test(error.message)) throw error }
     const image = `${url}/storage/v1/object/public/product-images/${object}`
@@ -42,7 +46,7 @@ for (const [index, item] of plan.entries()) {
   }
   products.push({ id: randomUUID(), name: item.name, description: item.description, price: item.price, category_id: categoryId,
     images, order_index: index + 1, active: true })
-  if ((index + 1) % 20 === 0 || index + 1 === plan.length) console.log(`Ternos preparados no Storage: ${index + 1}/${plan.length}`)
+  if ((index + 1) % 20 === 0 || index + 1 === plan.length) console.log(`Produtos preparados no Storage: ${index + 1}/${plan.length}`)
 }
 await writeFile(`${root}/new-products-${stamp}.json`, JSON.stringify(products, null, 2))
 await request('/rest/v1/products', 'POST', products)
@@ -66,4 +70,4 @@ const publicResponse = await fetch(`${url}/rest/v1/products?category_id=eq.${cat
 })
 if (!publicResponse.ok || (await publicResponse.json()).length !== products.length) throw new Error('Verificação pública falhou')
 await writeFile(`${root}/result-${stamp}.json`, JSON.stringify({ deleted: existing.length, inserted: products.length, newIds: [...newIds] }, null, 2))
-console.log(`Concluído: ${existing.length} ternos antigos excluídos; ${products.length} novos ternos verificados no catálogo público.`)
+console.log(`Concluído (${categorySlug}): ${existing.length} produtos antigos excluídos; ${products.length} novos produtos verificados no catálogo público.`)

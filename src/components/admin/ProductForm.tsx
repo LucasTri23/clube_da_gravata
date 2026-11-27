@@ -24,9 +24,10 @@ interface FormData {
 interface Props {
   initialData?: Partial<FormData> & { id?: string }
   mode: 'create' | 'edit'
+  returnHref?: string
 }
 
-export default function ProductForm({ initialData, mode }: Props) {
+export default function ProductForm({ initialData, mode, returnHref = '/admin/produtos' }: Props) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -67,7 +68,7 @@ export default function ProductForm({ initialData, mode }: Props) {
     })
 
     if (res.ok) {
-      router.push('/admin/produtos')
+      router.push(returnHref)
       router.refresh()
     } else {
       const body = await res.json().catch(() => ({}))
